@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Grace Planner</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+
+background:linear-gradient(135deg,#8E44AD,#C39BD3);
+min-height:100vh;
+padding:30px;
+
+}
+
+.container{
+
+display:grid;
+grid-template-columns:320px 1fr;
+gap:20px;
+
+}
+
+.left{
+
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 20px rgba(0,0,0,.15);
+
+}
+
+.left h1{
+
+color:#7D3C98;
+margin-bottom:20px;
+
+}
+
+.verse{
+
+background:#F5EEFF;
+padding:20px;
+border-radius:15px;
+margin-bottom:25px;
+
+}
+
+.verse h3{
+
+color:#6C3483;
+margin-bottom:10px;
+
+}
+
+.verse p{
+
+line-height:1.6;
+color:#555;
+
+}
+
+.quote{
+
+font-size:22px;
+font-weight:bold;
+color:#7D3C98;
+margin-top:15px;
+
+}
+
+.info{
+
+margin-top:20px;
+
+}
+
+.info h2{
+
+color:#7D3C98;
+margin-bottom:10px;
+
+}
+
+.info p{
+
+color:#666;
+line-height:1.7;
+
+}
+
+.right{
+
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 20px rgba(0,0,0,.15);
+
+}
+
+.right h1{
+
+color:#7D3C98;
+margin-bottom:20px;
+
+}
+
+.form{
+
+display:grid;
+grid-template-columns:2fr 1fr 1fr auto;
+gap:10px;
+margin-bottom:20px;
+
+}
+
+.form input{
+
+padding:12px;
+border:1px solid #ccc;
+border-radius:8px;
+outline:none;
+
+}
+
+.form button{
+
+background:#8E44AD;
+color:white;
+border:none;
+padding:12px 18px;
+border-radius:8px;
+cursor:pointer;
+
+}
+
+.form button:hover{
+
+background:#6C3483;
+
+}
+
+.search{
+
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #ccc;
+margin-bottom:15px;
+
+}
+
+.filters{
+
+margin-bottom:20px;
+
+}
+
+.filters button{
+
+background:#D2B4DE;
+border:none;
+padding:10px 15px;
+margin-right:5px;
+border-radius:8px;
+cursor:pointer;
+
+}
+
+.filters button:hover{
+
+background:#BB8FCE;
+
+}
+
+#taskList{
+
+list-style:none;
+
+}
+
+.task{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#F8F4FF;
+padding:15px;
+border-radius:12px;
+margin-bottom:12px;
+
+}
+
+.task.done{
+
+background:#E8DAEF;
+opacity:.7;
+
+}
+
+.task.done .text{
+
+text-decoration:line-through;
+
+}
+
+.text{
+
+flex:1;
+
+}
+
+.text h3{
+
+color:#5B2C6F;
+
+}
+
+.text small{
+
+color:#777;
+
+}
+
+.buttons button{
+
+margin-left:5px;
+padding:8px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+
+}
+
+.complete{
+
+background:#27AE60;
+color:white;
+
+}
+
+.edit{
+
+background:#3498DB;
+color:white;
+
+}
+
+.delete{
+
+background:#E74C3C;
+color:white;
+
+}
+
+@media(max-width:900px){
+
+.container{
+
+grid-template-columns:1fr;
+
+}
+
+.form{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+
+<h1>Grace Planner 💜</h1>
+
+<div class="verse">
+
+<h3>Philippians 4:13</h3>
+
+<p class="quote">
+"I can do all things through Christ who strengthens me."
+</p>
+
+</div>
+
+<div class="info">
+
+<h2>Stay Organized</h2>
+
+<p>
+
+Balance your university studies, assignments,
+household chores and personal goals.
+
+One task at a time.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="right">
+
+<h1>Student Study & Chore Planner</h1>
+
+<div class="form">
+
+<input
+type="text"
+id="task"
+placeholder="Enter task">
+
+<input
+type="date"
+id="date">
+
+<input
+type="time"
+id="time">
+
+<button id="addBtn">
+Add Task
+</button>
+
+</div>
+
+<input
+type="text"
+id="search"
+class="search"
+placeholder="Search task...">
+
+<div class="filters">
+
+<button id="allBtn">All</button>
+
+<button id="pendingBtn">Pending</button>
+
+<button id="completedBtn">
+Completed
+</button>
+
+</div>
+
+<ul id="taskList"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+let taskInput = document.getElementById("task");
+let dateInput = document.getElementById("date");
+let timeInput = document.getElementById("time");
+
+let addBtn = document.getElementById("addBtn");
+
+let taskList = document.getElementById("taskList");
+
+let search = document.getElementById("search");
+
+let allBtn = document.getElementById("allBtn");
+let pendingBtn = document.getElementById("pendingBtn");
+let completedBtn = document.getElementById("completedBtn");
+
+let tasks = JSON.parse(localStorage.getItem("gracePlanner")) || [];
+
+let filter = "all";
+
+// Save tasks
+function saveTasks(){
+
+localStorage.setItem(
+"gracePlanner",
+JSON.stringify(tasks)
+);
+
+}
+
+// Display tasks
+function showTasks(){
+
+taskList.innerHTML = "";
+
+let searchText = search.value.toLowerCase();
+
+tasks.forEach(function(task,index){
+
+if(filter=="pending" && task.done){
+return;
+}
+
+if(filter=="completed" && !task.done){
+return;
+}
+
+if(!task.name.toLowerCase().includes(searchText)){
+return;
+}
+
+let li = document.createElement("li");
+
+if(task.done){
+li.className="task done";
+}else{
+li.className="task";
+}
+
+li.innerHTML = `
+
+<div class="text">
+
+<h3>${task.name}</h3>
+
+<small>
+
+📅 ${task.date || "No Date"}
+
+&nbsp;&nbsp;
+
+🕒 ${task.time || "--"}
+
+</small>
+
+</div>
+
+<div class="buttons">
+
+<button
+class="complete"
+onclick="completeTask(${index})">
+
+${task.done ? "Undo":"Done"}
+
+</button>
+
+<button
+class="edit"
+onclick="editTask(${index})">
+
+Edit
+
+</button>
+
+<button
+class="delete"
+onclick="deleteTask(${index})">
+
+Delete
+
+</button>
+
+</div>
+
+`;
+
+taskList.appendChild(li);
+
+});
+
+}
+
+addBtn.onclick=function(){
+
+if(taskInput.value==""){
+alert("Please enter a task.");
+return;
+}
+
+tasks.push({
+
+name:taskInput.value,
+
+date:dateInput.value,
+
+time:timeInput.value,
+
+done:false
+
+});
+
+taskInput.value="";
+dateInput.value="";
+timeInput.value="";
+
+saveTasks();
+
+showTasks();
+
+}
+// Mark task as complete
+function completeTask(index){
+
+tasks[index].done = !tasks[index].done;
+
+saveTasks();
+
+showTasks();
+
+}
+
+// Edit task
+function editTask(index){
+
+let newTask = prompt("Edit your task", tasks[index].name);
+
+if(newTask == null){
+return;
+}
+
+newTask = newTask.trim();
+
+if(newTask == ""){
+alert("Task cannot be empty.");
+return;
+}
+
+tasks[index].name = newTask;
+
+saveTasks();
+
+showTasks();
+
+}
+
+// Delete task
+function deleteTask(index){
+
+let answer = confirm("Delete this task?");
+
+if(answer){
+
+tasks.splice(index,1);
+
+saveTasks();
+
+showTasks();
+
+}
+
+}
+
+// Search tasks
+search.addEventListener("keyup",function(){
+
+showTasks();
+
+});
+
+// Filter buttons
+
+allBtn.onclick=function(){
+
+filter="all";
+
+showTasks();
+
+}
+
+pendingBtn.onclick=function(){
+
+filter="pending";
+
+showTasks();
+
+}
+
+completedBtn.onclick=function(){
+
+filter="completed";
+
+showTasks();
+
+}
+
+// Show tasks when page loads
+
+showTasks();
+// Save any existing tasks from Local Storage
+saveTasks();
+
+// Optional: Press Enter to quickly add a task
+taskInput.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+
+        addBtn.click();
+
+    }
+
+});
+
+// Display tasks when the page opens
+showTasks();
+
+</script>
+
+</body>
+</html>
